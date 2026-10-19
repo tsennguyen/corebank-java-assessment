@@ -333,9 +333,8 @@
       </div>
 
       <div class="nav-tabs" role="tablist">
-        <button type="button" id="tabBtnWalkthrough" class="nav-tab active" onclick="switchView('walkthrough')">🎯 Kịch bản Demo (6 Bước)</button>
-        <button type="button" id="tabBtnConsole" class="nav-tab" onclick="switchView('console')">🏦 Bảng điều khiển Nghiệp vụ</button>
-        <button type="button" id="tabBtnGuide" class="nav-tab" onclick="switchView('guide')">📘 Hướng dẫn &amp; Tài khoản</button>
+        <button type="button" id="tabBtnConsole" class="nav-tab active" onclick="switchView('console')">🏦 Bảng điều khiển Nghiệp vụ</button>
+        <button type="button" id="tabBtnGuide" class="nav-tab" onclick="switchView('guide')">📘 Tài khoản Mẫu &amp; Tài liệu</button>
         <a href="/swagger-ui/index.html" target="_blank" class="nav-tab">Swagger UI ↗</a>
       </div>
     </div>
@@ -343,7 +342,7 @@
     <div class="auth-bar">
       <div class="auth-status">
         <span class="dot-up"></span>
-        <span id="authInfo">Chưa đăng nhập — Hãy bấm chọn vai trò bên phải để bắt đầu demo</span>
+        <span id="authInfo">Chưa đăng nhập — Hãy chọn vai trò bên phải</span>
       </div>
       <div class="row">
         <span style="font-size: 0.78rem; color: var(--muted);">Đổi nhanh vai trò (1 chạm):</span>
@@ -371,7 +370,7 @@
   <div class="container">
     <div id="statusBanner"></div>
 
-    <!-- KPI Row (Always Visible Across Views so Reviewer Sees Live Ledger Numbers) -->
+    <!-- KPI Row -->
     <div class="grid-4">
       <div class="card kpi-card">
         <h3>Tổng Tài khoản Hoạt động</h3>
@@ -392,149 +391,9 @@
     </div>
 
     <!-- =====================================================================
-         VIEW 1: STEP-BY-STEP INTERACTIVE INTERVIEW DEMO (DEFAULT VIEW)
+         VIEW 1: CLEAN OPERATIONS CONSOLE (DEFAULT VIEW FOR HIRING PANEL)
          ===================================================================== -->
-    <div id="walkthroughView">
-      <div class="demo-intro">
-        <div>
-          <div class="section-eyebrow">Kịch bản Trình bày Phỏng vấn 15 phút · Đạt 46,0/46 điểm (100%)</div>
-          <h3 style="font: 600 1.15rem/1.3 Georgia, serif; margin-bottom: 0.2rem;">Luồng Demo Trực tiếp Từng bước (Level 1 &rarr; Level 2 &rarr; Level 3 &rarr; Nâng cao)</h3>
-          <p style="font-size: 0.86rem; color: var(--muted);">
-            Mỗi bước dưới đây có sẵn <b>Ý chính để trình bày</b> và <b>Nút bấm chạy API thật</b>. Khi bấm nút, hệ thống gọi trực tiếp xuống Spring Boot + PostgreSQL 17 + Redis 7 và hiển thị ngay kết quả bên dưới.
-          </p>
-        </div>
-        <div class="row">
-          <button class="btn-primary" onclick="runStep1A()">▶ Bắt đầu từ Bước 1 (Đăng nhập Admin)</button>
-          <button class="btn-outline" onclick="switchView('console')">Mở Bảng điều khiển đầy đủ &rarr;</button>
-        </div>
-      </div>
-
-      <div class="step-grid">
-        <!-- BƯỚC 1 -->
-        <div class="step-card">
-          <div class="step-header">
-            <div>
-              <span class="step-num">BƯỚC 1</span>
-              <h4 class="step-title">Xác thực JWT HS256, Xoay vòng Refresh Token &amp; Phân quyền Sở hữu (Level 2: L2-01, L2-02, NC-07)</h4>
-            </div>
-            <span class="badge badge-ok">Security &amp; RBAC</span>
-          </div>
-          <div class="talking-point">
-            <b>🗣️ Ý chính trình bày:</b> Hệ thống dùng Stateless JWT (<code>HS256</code>, TTL 15 phút) kết hợp Refresh Token lưu trong cookie <code>HttpOnly; SameSite=Strict</code> và xoay vòng nguyên tử bằng lệnh <code>GETDEL</code> trên Redis (phát hiện dùng lại token cũ sẽ thu hồi cả chuỗi <code>familyId</code>). Ở tầng phân quyền, <code>OwnershipGuard</code> đảm bảo khách hàng (<code>ROLE_CUSTOMER</code>) chỉ truy vấn hoặc trích nợ được tài khoản của chính mình; nếu cố truy cập tài khoản người khác sẽ bị chặn <code>403 FORBIDDEN</code> theo chuẩn RFC 9457 ProblemDetail.
-          </div>
-          <div class="row">
-            <button class="btn-primary" onclick="runStep1A()">▶ 1A. Đăng nhập ADMIN (Xem toàn bộ 12 TK)</button>
-            <button class="btn-outline" onclick="runStep1B()">▶ 1B. Đăng nhập KH Nguyễn Văn An (Chỉ thấy TK #1, #2)</button>
-            <button class="btn-outline" onclick="runStep1C()">▶ 1C. Test Bảo mật: Dùng token của An xem TK #3 của Bình &rarr; Chặn 403 FORBIDDEN</button>
-          </div>
-          <div id="step1Result" class="step-result"></div>
-        </div>
-
-        <!-- BƯỚC 2 -->
-        <div class="step-card">
-          <div class="step-header">
-            <div>
-              <span class="step-num">BƯỚC 2</span>
-              <h4 class="step-title">Biểu phí Bậc thang O(log n), Hạn mức Kép &amp; Chuyển tiền Chống Deadlock (Level 1 &amp; 3: L1-05, L1-08, L3-05, NC-01)</h4>
-            </div>
-            <span class="badge badge-ok">ACID &amp; Concurrency</span>
-          </div>
-          <div class="talking-point">
-            <b>🗣️ Ý chính trình bày:</b> Biểu phí bậc thang dùng <code>TreeMap.floorEntry</code> <code>O(log n)</code> (chuyển khoản <code>&lt; 500k</code> miễn phí; <code>500k–10tr</code> phí <code>2.000 ₫</code>; <code>&ge; 10tr</code> phí <code>0,02%</code> tối đa <code>50.000 ₫</code>). Hạn mức hiệu dụng áp dụng công thức <code>min(Hạn mức TK, Hạn mức Loại KH)</code>. Khi chuyển tiền giữa 2 tài khoản, <code>TransactionService</code> luôn khóa bi quan <code>SELECT ... FOR UPDATE</code> theo <b>thứ tự <code>Account.id</code> tăng dần</b> (<code>Math.min</code> trước, <code>Math.max</code> sau) — đã kiểm chứng 100 luồng chuyển chéo đồng thời qua <code>CyclicBarrier</code> với 0 deadlock, bảo toàn tuyệt đối tổng tiền.
-          </div>
-          <div class="row">
-            <button class="btn-outline" onclick="runStep2A()">▶ 2A. Xem trước Biểu phí ở 3 mức tiền (200k / 2tr / 50tr)</button>
-            <button class="btn-primary" onclick="runStep2B()">▶ 2B. Chuyển 1.000.000 ₫ từ TK #1 (An) sang TK #2 (Phí 2.000 ₫)</button>
-          </div>
-          <div id="step2Result" class="step-result"></div>
-        </div>
-
-        <!-- BƯỚC 3 -->
-        <div class="step-card">
-          <div class="step-header">
-            <div>
-              <span class="step-num">BƯỚC 3</span>
-              <h4 class="step-title">Chống Trừ tiền 2 lần bằng Idempotency-Key &amp; Advisory Lock (Nâng cao: NC-02, ADR-005)</h4>
-            </div>
-            <span class="badge badge-warn">Idempotency</span>
-          </div>
-          <div class="talking-point">
-            <b>🗣️ Ý chính trình bày:</b> Mọi API làm thay đổi số dư đều bắt buộc có header <code>Idempotency-Key</code>. Hệ thống lấy khóa <code>pg_advisory_xact_lock(hashtext(scope:key))</code> trong giao dịch PostgreSQL và đối chiếu băm <code>SHA-256</code> của request body: (1) Nếu gửi lặp lại cùng key + cùng số tiền, trả về ngay phản hồi cũ kèm header <code>Idempotent-Replayed: true</code> mà <b>không trừ tiền lần 2</b>; (2) Nếu dùng lại key cũ nhưng sửa số tiền, chặn ngay <code>409 IDEMPOTENCY_KEY_CONFLICT</code>.
-          </div>
-          <div class="row">
-            <button class="btn-primary" onclick="runStep3A()">▶ 3A. Gửi Nạp 500.000 ₫ vào TK #1 (Lần 1 — Cộng tiền thật)</button>
-            <button class="btn-outline" onclick="runStep3B()">▶ 3B. Gửi LẶP LẠI cùng Key 3A (Không cộng tiền lần 2 · Replayed: true)</button>
-            <button class="btn-outline" onclick="runStep3C()">▶ 3C. Giữ nguyên Key 3A nhưng đổi số tiền thành 999.999 ₫ &rarr; Chặn 409 CONFLICT</button>
-          </div>
-          <div id="step3Result" class="step-result"></div>
-        </div>
-
-        <!-- BƯỚC 4 -->
-        <div class="step-card">
-          <div class="step-header">
-            <div>
-              <span class="step-num">BƯỚC 4</span>
-              <h4 class="step-title">Sổ cái Bất biến &amp; Đảo chiều Giao dịch Hoàn phí (Level 1 &amp; 2: L1-07, L2-05, R3-01)</h4>
-            </div>
-            <span class="badge badge-ok">Immutable Ledger</span>
-          </div>
-          <div class="talking-point">
-            <b>🗣️ Ý chính trình bày:</b> Sổ cái không bao giờ xóa vật lý giao dịch. Khi gọi <code>DELETE /api/v1/transactions/{id}</code>, hệ thống khóa bi quan cả bản ghi giao dịch gốc lẫn tài khoản, đánh dấu giao dịch gốc thành <code>REVERSED</code> và tạo bút toán đối ứng <code>REVERSAL</code> hoàn trả đúng số tiền gốc + phí. Nếu gọi đảo chiều lần 2 trên cùng giao dịch, hệ thống chặn <code>409 ALREADY_REVERSED</code>.
-          </div>
-          <div class="row">
-            <button class="btn-primary" onclick="runStep4A()">▶ 4A. Tạo 1 giao dịch Rút 300.000 ₫ (phí 2.000 ₫) rồi Đảo chiều ngay (Hoàn đủ 302.000 ₫)</button>
-            <button class="btn-outline" onclick="runStep4B()">▶ 4B. Thử Đảo chiều lần 2 cùng giao dịch vừa rồi &rarr; Chặn 409 ALREADY_REVERSED</button>
-          </div>
-          <div id="step4Result" class="step-result"></div>
-        </div>
-
-        <!-- BƯỚC 5 -->
-        <div class="step-card">
-          <div class="step-header">
-            <div>
-              <span class="step-num">BƯỚC 5</span>
-              <h4 class="step-title">Phát hiện Bất thường Thời gian thực (Virtual Threads) &amp; Quét Lịch sử Window SQL (Level 3: L3-03, L3-04)</h4>
-            </div>
-            <span class="badge badge-err">Fraud Detection</span>
-          </div>
-          <div class="talking-point">
-            <b>🗣️ Ý chính trình bày:</b> Khi giao dịch hoàn tất, sự kiện <code>TransactionCompletedEvent</code> kích hoạt <code>@TransactionalEventListener(AFTER_COMMIT)</code> chạy bất đồng bộ trên <b>Java 21 Virtual Threads</b> qua <code>AnomalyRuleChain</code>: (1) Giao dịch <code>&ge; 50.000.000 ₫</code> sinh cảnh báo <code>AMOUNT_THRESHOLD</code> (<code>HIGH</code>); (2) Quá 5 giao dịch chiều đi trong 60 giây trên Redis ZSET sliding window sinh cảnh báo <code>VELOCITY</code> (<code>MEDIUM</code>). Ngoài ra Admin có thể quét lại lịch sử bằng một câu SQL Window Function <code>COUNT(*) OVER (PARTITION BY source_account_id ORDER BY created_at RANGE ... PRECEDING)</code>.
-          </div>
-          <div class="row">
-            <button class="btn-primary" onclick="runStep5A()">▶ 5A. Nạp 60.000.000 ₫ (&ge; 50tr) vào TK #1 &rarr; Tự động sinh Alert HIGH thời gian thực</button>
-            <button class="btn-outline" onclick="runStep5B()">▶ 5B. Chạy Quét Lịch sử bằng SQL Window Function (POST /api/v1/fraud/scans)</button>
-            <button class="btn-outline" onclick="runStep5C()">▶ 5C. Xem danh sách Alerts &amp; Chuyển trạng thái FSM (NEW &rarr; INVESTIGATING)</button>
-          </div>
-          <div id="step5Result" class="step-result"></div>
-        </div>
-
-        <!-- BƯỚC 6 -->
-        <div class="step-card">
-          <div class="step-header">
-            <div>
-              <span class="step-num">BƯỚC 6</span>
-              <h4 class="step-title">Keyset Pagination O(1), Audit Log Bất biến &amp; Xuất Báo cáo Excel/PDF kèm Biểu đồ (Level 3 &amp; Epic 6: L3-07, L3-08, NC-14, NC-16)</h4>
-            </div>
-            <span class="badge badge-ok">Scale &amp; Reporting</span>
-          </div>
-          <div class="talking-point">
-            <b>🗣️ Ý chính trình bày:</b> (1) Phân trang con trỏ Keyset <code>(created_at, id) &lt; (?, ?)</code> đạt <code>O(1)</code> (nhanh hơn <b>129,1 lần</b> so với <code>OFFSET 900.000</code> trên bảng 1 triệu dòng — <code>0,93 ms</code> vs <code>121,0 ms</code>); (2) Bảng <code>core.audit_log</code> có trigger PostgreSQL chặn cứng <code>UPDATE/DELETE</code> (<code>SQLSTATE 55000</code>); (3) Xuất báo cáo <b>Excel (<code>.xlsx</code> streaming <code>SXSSFWorkbook</code>)</b> và <b>PDF (<code>.pdf</code> <code>OpenPDF</code> nhúng font tiếng Việt <code>DejaVuSans</code>)</b> vẽ 3 biểu đồ PNG <code>800x400</code> bằng <code>JFreeChart</code> headless.
-          </div>
-          <div class="row">
-            <button class="btn-outline" onclick="runStep6A()">▶ 6A. Truy vấn Phân trang Con trỏ Keyset O(1) (GET /accounts/1/transactions/cursor)</button>
-            <button class="btn-outline" onclick="runStep6B()">▶ 6B. Xem Nhật ký Kiểm toán Bất biến (GET /api/v1/audit-logs)</button>
-            <button class="btn-primary" onclick="exportFile('XLSX')">📥 6C. Tải Báo cáo Excel (.xlsx — 3 Sheets + 3 Biểu đồ)</button>
-            <button class="btn-primary" onclick="exportFile('PDF')">📄 6D. Tải Báo cáo PDF (.pdf — Tiếng Việt + 3 Biểu đồ)</button>
-          </div>
-          <div id="step6Result" class="step-result"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- =====================================================================
-         VIEW 2: FULL OPERATIONS CONSOLE (CLEAR LABELS & ACCOUNT DROPDOWNS)
-         ===================================================================== -->
-    <div id="consoleView" style="display: none;">
+    <div id="consoleView">
       <div class="grid-2">
         <!-- Quick Transaction Card with Explicit Labels -->
         <div class="card">
@@ -782,21 +641,35 @@
           </table>
         </div>
       </div>
+
+      <!-- Audit Log & Keyset Cursor Card -->
+      <div class="card" style="margin-top: 1.2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <div class="section-eyebrow">Kiểm toán Bất biến &amp; Phân trang Con trỏ (NC-14 · NC-16)</div>
+            <h3>Nhật ký Kiểm toán (Audit Log) &amp; Truy vấn Keyset Cursor O(1)</h3>
+          </div>
+          <div class="row">
+            <button class="btn-outline" onclick="runStep6A()">🔍 Truy vấn Keyset Cursor O(1)</button>
+            <button class="btn-outline" onclick="runStep6B()">🛡️ Tải Nhật ký Kiểm toán (Audit Log)</button>
+          </div>
+        </div>
+        <div id="step6Result" class="step-result"></div>
+      </div>
     </div>
 
     <!-- =====================================================================
-         VIEW 3: GUIDE & DEMO ACCOUNTS (/guide)
+         VIEW 2: GUIDE & DEMO ACCOUNTS (/guide)
          ===================================================================== -->
     <div id="guideView" style="display: none; max-width: 880px; margin: 0 auto;">
       <div class="card" style="margin-bottom: 1.25rem;">
-        <div class="section-eyebrow">Hướng dẫn Nhanh cho Hội đồng Chấm thi &amp; Phỏng vấn</div>
-        <h3 style="font-size: 1.35rem; margin-bottom: 0.4rem;">Core Banking v1.0.0 · Hướng dẫn Demo 3 phút</h3>
+        <div class="section-eyebrow">Tài liệu Hệ thống &amp; Tài khoản Thử nghiệm</div>
+        <h3 style="font-size: 1.35rem; margin-bottom: 0.4rem;">Core Banking System v1.0.0 — Hướng dẫn Sử dụng Nhanh</h3>
         <p style="color: var(--muted); margin-bottom: 1rem;">
-          Hệ thống đã tự động đăng nhập sẵn tài khoản <code>admin</code> khi mở trang để anh/chị có thể bấm thử ngay các bước trong tab <b>🎯 Kịch bản Demo (6 Bước)</b> hoặc <b>🏦 Bảng điều khiển Nghiệp vụ</b>.
+          Hệ thống cung cấp giao diện <b>Bảng điều khiển Nghiệp vụ</b> và 26 REST API chuẩn OpenAPI 3.0. Chọn nhanh một trong các tài khoản mẫu bên dưới để chuyển đổi phân quyền <code>ROLE_ADMIN</code> và <code>ROLE_CUSTOMER</code>.
         </p>
         <div class="row">
-          <button class="btn-primary" onclick="switchView('walkthrough')">🎯 Mở Kịch bản Demo 6 Bước</button>
-          <button class="btn-outline" onclick="switchView('console')">🏦 Mở Bảng điều khiển Nghiệp vụ</button>
+          <button class="btn-primary" onclick="switchView('console')">🏦 Mở Bảng điều khiển Nghiệp vụ</button>
           <a class="btn-link" href="/swagger-ui/index.html" target="_blank">Mở Swagger UI ↗</a>
           <a class="btn-link" href="https://github.com/tsennguyen/corebank-java-assessment" target="_blank">Mã nguồn &amp; README ↗</a>
           <a class="btn-link" href="/actuator/health" target="_blank">Health Check ↗</a>
@@ -823,7 +696,7 @@
                 <td><code>admin</code></td>
                 <td><code>Admin@123</code></td>
                 <td>Toàn quyền quản trị KH, TK, Giao dịch, Báo cáo Excel/PDF, Cảnh báo &amp; Audit Log</td>
-                <td><button class="btn-primary" onclick="switchView('walkthrough'); quickLogin('admin', 'Admin@123')">Đăng nhập admin</button></td>
+                <td><button class="btn-primary" onclick="switchView('console'); quickLogin('admin', 'Admin@123')">Đăng nhập admin</button></td>
               </tr>
               <tr>
                 <td><span class="badge badge-warn">ROLE_CUSTOMER</span></td>
