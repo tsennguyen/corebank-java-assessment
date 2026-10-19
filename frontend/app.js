@@ -22,9 +22,11 @@ function showBanner(msg, isError = false) {
   const el = document.getElementById('statusBanner');
   if (!el) return;
   el.style.display = 'block';
-  el.style.background = isError ? 'rgba(239, 68, 68, 0.18)' : 'rgba(16, 185, 129, 0.18)';
-  el.style.border = `1px solid ${isError ? '#ef4444' : '#10b981'}`;
-  el.style.color = isError ? '#fca5a5' : '#6ee7b7';
+  el.style.background = isError
+    ? 'color-mix(in srgb, var(--danger) 14%, var(--panel))'
+    : 'color-mix(in srgb, var(--success) 14%, var(--panel))';
+  el.style.border = `1px solid ${isError ? 'var(--danger)' : 'var(--success)'}`;
+  el.style.color = isError ? 'var(--danger)' : 'var(--success)';
   el.textContent = msg;
 }
 
@@ -508,6 +510,27 @@ async function exportFile(format) {
   } catch (err) {
     showBanner(`Lỗi tải báo cáo: ${err.message}`, true);
   }
+}
+
+function switchView(view) {
+  const consoleView = document.getElementById('consoleView');
+  const guideView = document.getElementById('guideView');
+  const tabConsole = document.getElementById('tabBtnConsole');
+  const tabGuide = document.getElementById('tabBtnGuide');
+  const isGuide = view === 'guide';
+  if (consoleView) consoleView.style.display = isGuide ? 'none' : 'block';
+  if (guideView) guideView.style.display = isGuide ? 'block' : 'none';
+  if (tabConsole) tabConsole.classList.toggle('active', !isGuide);
+  if (tabGuide) tabGuide.classList.toggle('active', isGuide);
+}
+
+if (
+  typeof window !== 'undefined' &&
+  (window.location.pathname.indexOf('/guide') === 0 ||
+    window.location.hash === '#guide' ||
+    new URLSearchParams(window.location.search).get('view') === 'guide')
+) {
+  switchView('guide');
 }
 
 regenIdemKey();
