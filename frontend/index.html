@@ -333,9 +333,9 @@
       </div>
 
       <div class="nav-tabs" role="tablist">
-        <button type="button" id="tabBtnConsole" class="nav-tab active" onclick="switchView('console')">🏦 Bảng điều khiển Nghiệp vụ</button>
-        <button type="button" id="tabBtnGuide" class="nav-tab" onclick="switchView('guide')">📘 Tài khoản Mẫu &amp; Tài liệu</button>
-        <a href="/swagger-ui/index.html" target="_blank" class="nav-tab">Swagger UI ↗</a>
+        <button type="button" id="tabBtnConsole" class="nav-tab active" onclick="switchView('console')">Bảng điều khiển Nghiệp vụ</button>
+        <button type="button" id="tabBtnGuide" class="nav-tab" onclick="switchView('guide')">Tài khoản Mẫu &amp; Tài liệu</button>
+        <a href="/swagger-ui/index.html" target="_blank" class="nav-tab">Swagger UI</a>
       </div>
     </div>
 
@@ -345,10 +345,10 @@
         <span id="authInfo">Chưa đăng nhập — Hãy chọn vai trò bên phải</span>
       </div>
       <div class="row">
-        <span style="font-size: 0.78rem; color: var(--muted);">Đổi nhanh vai trò (1 chạm):</span>
-        <button class="btn-primary" onclick="quickLogin('admin', 'Admin@123')">🔑 ADMIN (Toàn quyền)</button>
-        <button class="btn-outline" onclick="quickLogin('cust.an', 'Customer@123')">👤 KH Nguyễn Văn An (TK #1, #2)</button>
-        <button class="btn-outline" onclick="quickLogin('cust.binh', 'Customer@123')">👤 KH Trần Thị Bình (TK #3, #4)</button>
+        <span style="font-size: 0.78rem; color: var(--muted);">Đổi nhanh vai trò:</span>
+        <button class="btn-primary" onclick="quickLogin('admin', 'Admin@123')">ADMIN (Toàn quyền)</button>
+        <button class="btn-outline" onclick="quickLogin('cust.an', 'Customer@123')">KH Nguyễn Văn An (TK #1, #2)</button>
+        <button class="btn-outline" onclick="quickLogin('cust.binh', 'Customer@123')">KH Trần Thị Bình (TK #3, #4)</button>
         <details style="position: relative;">
           <summary style="font-size: 0.8rem; color: var(--muted); cursor: pointer; padding: 0.3rem 0.5rem;">Đăng nhập tùy chỉnh</summary>
           <div class="card" style="position: absolute; right: 0; top: 2rem; z-index: 40; width: 260px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);">
@@ -455,12 +455,12 @@
           </div>
 
           <div class="field" style="margin-bottom: 0.85rem;">
-            <label for="idemKey">7. Khóa chống gửi trùng (Idempotency-Key — Giữ nguyên key và bấm Gửi 2 lần để test không trừ tiền lần 2)</label>
+            <label for="idemKey">7. Khóa chống gửi trùng (Idempotency-Key — Giữ nguyên key và bấm Gửi 2 lần để kiểm tra không trừ tiền lần 2)</label>
             <div class="row">
               <input type="text" id="idemKey" placeholder="Idempotency-Key" style="flex: 1;" />
               <button class="btn-outline" onclick="previewFee()">Xem trước Phí</button>
-              <button class="btn-outline" onclick="regenIdemKey()">🔄 Tạo Key mới</button>
-              <button class="btn-primary" onclick="submitTransaction()">▶ Gửi / Gửi lại cùng Key</button>
+              <button class="btn-outline" onclick="regenIdemKey()">Tạo Key mới</button>
+              <button class="btn-primary" onclick="submitTransaction()">Thực hiện Giao dịch</button>
             </div>
           </div>
         </div>
@@ -473,9 +473,9 @@
               <h3>Nhóm Số dư, Kỳ Báo cáo &amp; Xuất File</h3>
             </div>
             <div class="row">
-              <button class="btn-outline" onclick="loadDashboardData()">🔄 Làm mới</button>
-              <button class="btn-primary" onclick="exportFile('XLSX')">📥 Tải Excel (.xlsx)</button>
-              <button class="btn-primary" onclick="exportFile('PDF')">📄 Tải PDF (.pdf)</button>
+              <button class="btn-outline" onclick="loadDashboardData()">Làm mới</button>
+              <button class="btn-primary" onclick="exportFile('XLSX')">Xuất Excel (.xlsx)</button>
+              <button class="btn-primary" onclick="exportFile('PDF')">Xuất PDF (.pdf)</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -507,8 +507,8 @@
               <h3>Cảnh báo Giao dịch Bất thường</h3>
             </div>
             <div class="row">
-              <button class="btn-outline" onclick="loadAlerts()">🔄 Tải Alerts</button>
-              <button class="btn-outline" onclick="runHistoricalFraudScan()">🔍 Quét Lịch sử (Window SQL)</button>
+              <button class="btn-outline" onclick="loadAlerts()">Tải Cảnh báo</button>
+              <button class="btn-outline" onclick="runHistoricalFraudScan()">Quét Lịch sử (Window SQL)</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -600,7 +600,7 @@
           </div>
           <div class="field">
             <label>&nbsp;</label>
-            <button class="btn-primary" style="justify-content: center;" onclick="loadAccountTransactions()">🔍 Lọc Giao dịch</button>
+            <button class="btn-primary" style="justify-content: center;" onclick="loadAccountTransactions()">Lọc Giao dịch</button>
           </div>
         </div>
         <div class="grid-4" style="margin-bottom: 0.75rem;">
@@ -650,8 +650,8 @@
             <h3>Nhật ký Kiểm toán (Audit Log) &amp; Truy vấn Keyset Cursor O(1)</h3>
           </div>
           <div class="row">
-            <button class="btn-outline" onclick="runStep6A()">🔍 Truy vấn Keyset Cursor O(1)</button>
-            <button class="btn-outline" onclick="runStep6B()">🛡️ Tải Nhật ký Kiểm toán (Audit Log)</button>
+            <button class="btn-outline" onclick="runStep6A()">Truy vấn Keyset Cursor O(1)</button>
+            <button class="btn-outline" onclick="runStep6B()">Tải Nhật ký Kiểm toán (Audit Log)</button>
           </div>
         </div>
         <div id="step6Result" class="step-result"></div>
@@ -669,10 +669,10 @@
           Hệ thống cung cấp giao diện <b>Bảng điều khiển Nghiệp vụ</b> và 26 REST API chuẩn OpenAPI 3.0. Chọn nhanh một trong các tài khoản mẫu bên dưới để chuyển đổi phân quyền <code>ROLE_ADMIN</code> và <code>ROLE_CUSTOMER</code>.
         </p>
         <div class="row">
-          <button class="btn-primary" onclick="switchView('console')">🏦 Mở Bảng điều khiển Nghiệp vụ</button>
-          <a class="btn-link" href="/swagger-ui/index.html" target="_blank">Mở Swagger UI ↗</a>
-          <a class="btn-link" href="https://github.com/tsennguyen/corebank-java-assessment" target="_blank">Mã nguồn &amp; README ↗</a>
-          <a class="btn-link" href="/actuator/health" target="_blank">Health Check ↗</a>
+          <button class="btn-primary" onclick="switchView('console')">Mở Bảng điều khiển Nghiệp vụ</button>
+          <a class="btn-link" href="/swagger-ui/index.html" target="_blank">Mở Swagger UI</a>
+          <a class="btn-link" href="https://github.com/tsennguyen/corebank-java-assessment" target="_blank">Mã nguồn &amp; README</a>
+          <a class="btn-link" href="/actuator/health" target="_blank">Health Check</a>
         </div>
       </div>
 

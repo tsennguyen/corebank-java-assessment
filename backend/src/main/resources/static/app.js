@@ -390,7 +390,7 @@ async function submitTransaction() {
     }
     showBanner(
       `Giao dịch thành công! Mã tham chiếu: ${body.referenceNo} · Phí: ${fmtMoney(body.fee)} VND ${
-        replayed ? '⚡ [IDEMPOTENT REPLAY - Không trừ tiền lần 2]' : ''
+        replayed ? '[IDEMPOTENT REPLAY - Không trừ tiền lần 2]' : ''
       }`
     );
     await loadDashboardData();
@@ -687,7 +687,7 @@ async function runStep3A() {
       `  • Header phản hồi: Idempotent-Replayed = ${replayed}\n` +
       `  • Giao dịch tạo mới: ID #${tx.id} (${tx.referenceNo})\n` +
       `  • Số dư TK #1: ${fmtMoney(before1.balance)} VND -> ${fmtMoney(after1.balance)} VND (+500.000 VND)\n` +
-      `👉 Hãy bấm tiếp nút [3B] để gửi lặp lại đúng Key "${step3SavedKey}" này!`
+      `  -> Bấm tiếp nút [3B] để gửi lặp lại đúng Key "${step3SavedKey}" này.`
   );
 }
 
@@ -712,9 +712,9 @@ async function runStep3B() {
   showStepResult(
     'step3Result',
     `[LẦN GỬI LẶP LẠI 2 — HTTP ${res.status}] Dùng lại đúng Idempotency-Key: "${step3SavedKey}"\n` +
-      `  • Header phản hồi: Idempotent-Replayed = ${replayed} ✅\n` +
+      `  • Header phản hồi: Idempotent-Replayed = ${replayed}\n` +
       `  • Trả về đúng giao dịch cũ: ID #${tx.id} (${tx.referenceNo})\n` +
-      `  • Số dư TK #1 TRƯỚC: ${fmtMoney(before1.balance)} VND | SAU: ${fmtMoney(after1.balance)} VND (KHÔNG CỘNG TIỀN LẦN 2!)`
+      `  • Số dư TK #1 TRƯỚC: ${fmtMoney(before1.balance)} VND | SAU: ${fmtMoney(after1.balance)} VND (KHÔNG CỘNG TIỀN LẦN 2)`
   );
 }
 
@@ -771,7 +771,7 @@ async function runStep4A() {
       `   • Số dư TK #1 giảm: ${fmtMoney(before1.balance)} -> ${fmtMoney(mid1.balance)} VND (-302.000 VND)\n` +
       `2) Gọi DELETE /api/v1/transactions/${step4SavedTxId} -> Tạo bút toán đối ứng REVERSAL #${revTx.id} (${revTx.referenceNo}):\n` +
       `   • GD gốc #${wTx.id} chuyển sang trạng thái REVERSED (không xóa vật lý khỏi DB)\n` +
-      `   • Số dư TK #1 được hoàn đủ gốc + phí: ${fmtMoney(mid1.balance)} -> ${fmtMoney(after1.balance)} VND (+302.000 VND) ✅`
+      `   • Số dư TK #1 được hoàn đủ gốc + phí: ${fmtMoney(mid1.balance)} -> ${fmtMoney(after1.balance)} VND (+302.000 VND)`
   );
 }
 
