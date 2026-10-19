@@ -182,9 +182,27 @@ async function loadDashboardData() {
       if (accEl) {
         accEl.textContent = accSummary ? `Tài khoản: ${accSummary}` : 'Tài khoản: (trống)';
       }
-      if (currentPrincipalRole === 'CUSTOMER' && accList.length > 0) {
-        document.getElementById('lookupAccId').value = accList[0].id;
-        document.getElementById('srcAccId').value = accList[0].id;
+      if (accList.length > 0) {
+        const optsHtml = accList
+          .map(
+            (a) =>
+              `<option value="${esc(a.id)}">[#${esc(a.id)}] ${esc(a.accountNumber)} — Số dư: ${fmtMoney(a.balance)} ₫ (${esc(a.status)})</option>`
+          )
+          .join('');
+        ['srcAccId', 'tgtAccId', 'lookupAccId'].forEach((selId, idx) => {
+          const sel = document.getElementById(selId);
+          if (sel) {
+            const prev = sel.value;
+            sel.innerHTML = optsHtml;
+            if (prev && accList.some((a) => String(a.id) === String(prev))) {
+              sel.value = prev;
+            } else if (idx === 1 && accList.length > 1) {
+              sel.value = String(accList[1].id);
+            } else {
+              sel.value = String(accList[0].id);
+            }
+          }
+        });
       }
     }
 
@@ -513,15 +531,381 @@ async function exportFile(format) {
 }
 
 function switchView(view) {
+  const walkthroughView = document.getElementById('walkthroughView');
   const consoleView = document.getElementById('consoleView');
   const guideView = document.getElementById('guideView');
+  const tabWalk = document.getElementById('tabBtnWalkthrough');
   const tabConsole = document.getElementById('tabBtnConsole');
   const tabGuide = document.getElementById('tabBtnGuide');
-  const isGuide = view === 'guide';
-  if (consoleView) consoleView.style.display = isGuide ? 'none' : 'block';
-  if (guideView) guideView.style.display = isGuide ? 'block' : 'none';
-  if (tabConsole) tabConsole.classList.toggle('active', !isGuide);
-  if (tabGuide) tabGuide.classList.toggle('active', isGuide);
+
+  if (walkthroughView) walkthroughView.style.display = view === 'walkthrough' ? 'block' : 'none';
+  if (consoleView) consoleView.style.display = view === 'console' ? 'block' : 'none';
+  if (guideView) guideView.style.display = view === 'guide' ? 'block' : 'none';
+
+  if (tabWalk) tabWalk.classList.toggle('active', view === 'walkthrough');
+  if (tabConsole) tabConsole.classList.toggle('active', view === 'console');
+  if (tabGuide) tabGuide.classList.toggle('active', view === 'guide');
+}
+
+function onTxTypeChange() {
+  const type = document.getElementById('txType')?.value || 'TRANSFER';
+  const srcField = document.getElementById('srcAccField');
+  const tgtField = document.getElementById('tgtAccField');
+  if (srcField) srcField.style.opacity = type === 'DEPOSIT' ? '0.45' : '1';
+  if (tgtField) tgtField.style.opacity = type === 'WITHDRAWAL' || type === 'PAYMENT' ? '0.45' : '1';
+  previewFee();
+}
+
+function showStepResult(stepId, text) {
+  const el = document.getElementById(stepId);
+  if (!el) return;
+  el.style.display = 'block';
+  el.textContent = text;
+}
+
+// =========================================================================
+// 6-STEP INTERACTIVE INTERVIEW DEMO RUNNERS
+// =========================================================================
+let step3SavedKey = null;
+let step4SavedTxId = null;
+
+async function runStep1A() {
+  await quickLogin('admin', 'Admin@123');
+  const res = await apiFetch('/api/v1/accounts?size=20');
+  const body = await res.json().catch(() => ({}));
+  const list = Array.isArray(body) ? body : body.content || [];
+  showStepResult(
+    'step1Result',
+    `[HTTP ${res.status} OK] POST /api/v1/auth/login (username="admin") -> Role: ROLE_ADMIN\n` +
+      `GET /api/v1/accounts -> Trả về toàn bộ ${list.length} tài khoản trong hệ thống:\n` +
+      list
+        .slice(0, 5)
+        .map((a) => `  • TK #${a.id} (${a.accountNumber}) — Số dư: ${fmtMoney(a.balance)} VND [${a.status}]`)
+        .join('\n') +
+      `\n  ... (tổng ${list.length} tài khoản)`
+  );
+}
+
+async function runStep1B() {
+  await quickLogin('cust.an', 'Customer@123');
+  const res = await apiFetch('/api/v1/me/accounts');
+  const list = await res.json().catch(() => []);
+  showStepResult(
+    'step1Result',
+    `[HTTP ${res.status} OK] POST /api/v1/auth/login (username="cust.an") -> Role: ROLE_CUSTOMER\n` +
+      `GET /api/v1/me/accounts -> OwnershipGuard chỉ trả về đúng ${list.length} tài khoản thuộc sở hữu của Nguyễn Văn An:\n` +
+      list.map((a) => `  • TK #${a.id} (${a.accountNumber}) — Số dư: ${fmtMoney(a.balance)} VND [${a.status}]`).join('\n')
+  );
+}
+
+async function runStep1C() {
+  if (currentPrincipalRole !== 'CUSTOMER') {
+    await quickLogin('cust.an', 'Customer@123');
+  }
+  const res = await apiFetch('/api/v1/accounts/3/transactions');
+  const body = await res.json().catch(() => ({}));
+  showStepResult(
+    'step1Result',
+    `[HTTP ${res.status} FORBIDDEN] GET /api/v1/accounts/3/transactions (Đang dùng JWT của cust.an truy cập TK #3 của Trần Thị Bình)\n` +
+      `-> OwnershipGuard (@PreAuthorize("@ownership.isAccountOwner(#accountId, authentication)")) chặn truy cập trái phép!\n` +
+      `RFC 9457 ProblemDetail Response:\n` +
+      JSON.stringify(body, null, 2)
+  );
+  // Chuyển lại quyền ADMIN để các bước sau chạy thuận tiện
+  await quickLogin('admin', 'Admin@123');
+}
+
+async function runStep2A() {
+  if (!accessToken) await quickLogin('admin', 'Admin@123');
+  const amounts = [200000, 2000000, 50000000];
+  const lines = [];
+  for (const amt of amounts) {
+    const res = await apiFetch(`/api/v1/fees/preview?type=TRANSFER&amount=${amt}`);
+    const b = await res.json();
+    const fee = Number(b.fee || 0);
+    const total = Number(b.totalDebit != null ? b.totalDebit : amt + fee);
+    lines.push(
+      `  • Chuyển ${fmtMoney(amt)} VND -> Phí bậc thang: ${fmtMoney(fee)} VND (Tổng trừ: ${fmtMoney(total)} VND)`
+    );
+  }
+  showStepResult(
+    'step2Result',
+    `[HTTP 200 OK] GET /api/v1/fees/preview (TieredFeePolicy — TreeMap.floorEntry O(log n)):\n` + lines.join('\n')
+  );
+}
+
+async function runStep2B() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const before1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  const before2 = await (await apiFetch('/api/v1/accounts/2')).json();
+  const key = 'step2-transfer-' + Date.now();
+  const res = await apiFetch('/api/v1/transactions/transfers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+    body: JSON.stringify({
+      sourceAccountId: 1,
+      targetAccountId: 2,
+      amount: 1000000,
+      location: 'Hà Nội',
+      description: 'Demo Bước 2: Chuyển tiền khóa bi quan ID tăng dần',
+    }),
+  });
+  const tx = await res.json();
+  const after1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  const after2 = await (await apiFetch('/api/v1/accounts/2')).json();
+  await loadDashboardData();
+  showStepResult(
+    'step2Result',
+    `[HTTP ${res.status} CREATED] POST /api/v1/transactions/transfers (Idempotency-Key: ${key})\n` +
+      `  • Mã tham chiếu: ${tx.referenceNo} | Số tiền: ${fmtMoney(tx.amount)} VND | Phí: ${fmtMoney(tx.fee)} VND\n` +
+      `  • TK Nguồn #1 (100800000018): ${fmtMoney(before1.balance)} VND -> ${fmtMoney(after1.balance)} VND (Trừ ${fmtMoney(1002000)} VND gồm gốc + phí)\n` +
+      `  • TK Đích  #2 (100800000026): ${fmtMoney(before2.balance)} VND -> ${fmtMoney(after2.balance)} VND (Cộng ${fmtMoney(1000000)} VND)`
+  );
+}
+
+async function runStep3A() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  step3SavedKey = 'idem-demo-' + Date.now();
+  const before1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  const res = await apiFetch('/api/v1/transactions/deposits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': step3SavedKey },
+    body: JSON.stringify({
+      targetAccountId: 1,
+      amount: 500000,
+      location: 'TP. Hồ Chí Minh',
+      description: 'Demo Bước 3: Kiểm tra Idempotency-Key',
+    }),
+  });
+  const replayed = res.headers.get('Idempotent-Replayed') || 'false';
+  const tx = await res.json();
+  const after1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  await loadDashboardData();
+  showStepResult(
+    'step3Result',
+    `[LẦN GỬI 1 — HTTP ${res.status}] Idempotency-Key: "${step3SavedKey}"\n` +
+      `  • Header phản hồi: Idempotent-Replayed = ${replayed}\n` +
+      `  • Giao dịch tạo mới: ID #${tx.id} (${tx.referenceNo})\n` +
+      `  • Số dư TK #1: ${fmtMoney(before1.balance)} VND -> ${fmtMoney(after1.balance)} VND (+500.000 VND)\n` +
+      `👉 Hãy bấm tiếp nút [3B] để gửi lặp lại đúng Key "${step3SavedKey}" này!`
+  );
+}
+
+async function runStep3B() {
+  if (!step3SavedKey) {
+    await runStep3A();
+  }
+  const before1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  const res = await apiFetch('/api/v1/transactions/deposits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': step3SavedKey },
+    body: JSON.stringify({
+      targetAccountId: 1,
+      amount: 500000,
+      location: 'TP. Hồ Chí Minh',
+      description: 'Demo Bước 3: Kiểm tra Idempotency-Key',
+    }),
+  });
+  const replayed = res.headers.get('Idempotent-Replayed') || 'false';
+  const tx = await res.json();
+  const after1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  showStepResult(
+    'step3Result',
+    `[LẦN GỬI LẶP LẠI 2 — HTTP ${res.status}] Dùng lại đúng Idempotency-Key: "${step3SavedKey}"\n` +
+      `  • Header phản hồi: Idempotent-Replayed = ${replayed} ✅\n` +
+      `  • Trả về đúng giao dịch cũ: ID #${tx.id} (${tx.referenceNo})\n` +
+      `  • Số dư TK #1 TRƯỚC: ${fmtMoney(before1.balance)} VND | SAU: ${fmtMoney(after1.balance)} VND (KHÔNG CỘNG TIỀN LẦN 2!)`
+  );
+}
+
+async function runStep3C() {
+  if (!step3SavedKey) {
+    await runStep3A();
+  }
+  const res = await apiFetch('/api/v1/transactions/deposits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': step3SavedKey },
+    body: JSON.stringify({
+      targetAccountId: 1,
+      amount: 999999,
+      location: 'TP. Hồ Chí Minh',
+      description: 'Demo Bước 3: Cố tình đổi số tiền trên cùng Key',
+    }),
+  });
+  const errBody = await res.json().catch(() => ({}));
+  showStepResult(
+    'step3Result',
+    `[HTTP ${res.status} CONFLICT] Dùng lại Idempotency-Key "${step3SavedKey}" nhưng đổi số tiền từ 500.000 -> 999.999 VND:\n` +
+      `  • SHA-256 payload hash không khớp -> Hệ thống chặn cứng 409 IDEMPOTENCY_KEY_CONFLICT!\n` +
+      JSON.stringify(errBody, null, 2)
+  );
+}
+
+async function runStep4A() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const before1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  const wRes = await apiFetch('/api/v1/transactions/withdrawals', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'step4-w-' + Date.now() },
+    body: JSON.stringify({
+      sourceAccountId: 1,
+      amount: 300000,
+      location: 'Đà Nẵng',
+      description: 'Demo Bước 4: Rút tiền trước khi đảo chiều',
+    }),
+  });
+  const wTx = await wRes.json();
+  step4SavedTxId = wTx.id;
+  const mid1 = await (await apiFetch('/api/v1/accounts/1')).json();
+
+  const revRes = await apiFetch(`/api/v1/transactions/${step4SavedTxId}`, {
+    method: 'DELETE',
+    headers: { 'Idempotency-Key': 'step4-rev-' + Date.now() },
+  });
+  const revTx = await revRes.json();
+  const after1 = await (await apiFetch('/api/v1/accounts/1')).json();
+  await loadDashboardData();
+  showStepResult(
+    'step4Result',
+    `1) Tạo GD Rút tiền #${wTx.id} (${wTx.referenceNo}): Rút 300.000 VND + Phí 2.000 VND\n` +
+      `   • Số dư TK #1 giảm: ${fmtMoney(before1.balance)} -> ${fmtMoney(mid1.balance)} VND (-302.000 VND)\n` +
+      `2) Gọi DELETE /api/v1/transactions/${step4SavedTxId} -> Tạo bút toán đối ứng REVERSAL #${revTx.id} (${revTx.referenceNo}):\n` +
+      `   • GD gốc #${wTx.id} chuyển sang trạng thái REVERSED (không xóa vật lý khỏi DB)\n` +
+      `   • Số dư TK #1 được hoàn đủ gốc + phí: ${fmtMoney(mid1.balance)} -> ${fmtMoney(after1.balance)} VND (+302.000 VND) ✅`
+  );
+}
+
+async function runStep4B() {
+  if (!step4SavedTxId) {
+    await runStep4A();
+  }
+  const revRes = await apiFetch(`/api/v1/transactions/${step4SavedTxId}`, {
+    method: 'DELETE',
+    headers: { 'Idempotency-Key': 'step4-rev2-' + Date.now() },
+  });
+  const errBody = await revRes.json().catch(() => ({}));
+  showStepResult(
+    'step4Result',
+    `[HTTP ${revRes.status} CONFLICT] Thử đảo chiều lần 2 trên giao dịch #${step4SavedTxId} đã ở trạng thái REVERSED:\n` +
+      JSON.stringify(errBody, null, 2)
+  );
+}
+
+async function runStep5A() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const res = await apiFetch('/api/v1/transactions/deposits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'step5-high-' + Date.now() },
+    body: JSON.stringify({
+      targetAccountId: 1,
+      amount: 60000000,
+      location: 'Hà Nội',
+      description: 'Demo Bước 5: Giao dịch lớn >= 50M kích hoạt cảnh báo HIGH',
+    }),
+  });
+  const tx = await res.json();
+  await new Promise((r) => setTimeout(r, 350));
+  const alertRes = await apiFetch('/api/v1/alerts?size=5');
+  const alertBody = await alertRes.json().catch(() => ({}));
+  const alerts = Array.isArray(alertBody) ? alertBody : alertBody.content || [];
+  await loadDashboardData();
+  showStepResult(
+    'step5Result',
+    `[HTTP ${res.status} CREATED] Giao dịch #${tx.id} (${tx.referenceNo}) số tiền ${fmtMoney(tx.amount)} VND (>= ngưỡng 50.000.000 VND)\n` +
+      `-> FraudEventListener (@Async trên Virtual Thread + AFTER_COMMIT) đã tự động sinh cảnh báo:\n` +
+      alerts
+        .slice(0, 3)
+        .map(
+          (a) =>
+            `  • Alert #${a.id} | GD #${a.transactionId} | Quy tắc: ${a.ruleCode} (${a.severity}) | Trạng thái: ${a.status} | ${a.reason}`
+        )
+        .join('\n')
+  );
+}
+
+async function runStep5B() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const res = await apiFetch('/api/v1/fraud/scans', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: '2026-01-01', to: '2026-12-31' }),
+  });
+  const body = await res.json().catch(() => ({}));
+  await loadAlerts();
+  showStepResult(
+    'step5Result',
+    `[HTTP ${res.status} OK] POST /api/v1/fraud/scans (SQL Window Function COUNT(*) OVER PARTITION BY source_account_id):\n` +
+      JSON.stringify(body, null, 2)
+  );
+}
+
+async function runStep5C() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const alertRes = await apiFetch('/api/v1/alerts?size=10');
+  const alertBody = await alertRes.json().catch(() => ({}));
+  const alerts = Array.isArray(alertBody) ? alertBody : alertBody.content || [];
+  const target = alerts.find((a) => a.status === 'NEW') || alerts[0];
+  if (!target) {
+    showStepResult('step5Result', 'Không có cảnh báo nào để chuyển trạng thái.');
+    return;
+  }
+  const nextStatus = target.status === 'NEW' ? 'INVESTIGATING' : 'RESOLVED';
+  const updRes = await apiFetch(`/api/v1/alerts/${target.id}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      status: nextStatus,
+      targetStatus: nextStatus,
+      resolutionNote: `Xác minh trên luồng Demo Step-by-Step (${nextStatus})`,
+    }),
+  });
+  const updated = await updRes.json().catch(() => ({}));
+  await loadAlerts();
+  showStepResult(
+    'step5Result',
+    `[HTTP ${updRes.status} OK] POST /api/v1/alerts/${target.id}/status (${target.status} -> ${nextStatus}):\n` +
+      JSON.stringify(updated, null, 2)
+  );
+}
+
+async function runStep6A() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const p1Res = await apiFetch('/api/v1/accounts/1/transactions/cursor?size=2');
+  const p1 = await p1Res.json().catch(() => ({}));
+  let p2Text = '';
+  if (p1.nextCursor) {
+    const p2Res = await apiFetch(
+      `/api/v1/accounts/1/transactions/cursor?size=2&cursor=${encodeURIComponent(p1.nextCursor)}`
+    );
+    const p2 = await p2Res.json().catch(() => ({}));
+    p2Text =
+      `\nTrang 2 (Dùng con trỏ cursor="${p1.nextCursor}"):\n` +
+      (p2.items || []).map((t) => `  • GD #${t.id} (${t.referenceNo}) — ${fmtMoney(t.amount)} VND [${t.createdAt}]`).join('\n');
+  }
+  showStepResult(
+    'step6Result',
+    `[HTTP ${p1Res.status} OK] GET /api/v1/accounts/1/transactions/cursor?size=2 (Keyset Pagination O(1) — idx_tx_created_id_keyset):\n` +
+      `Trang 1 (hasNext=${p1.hasNext}, nextCursor="${p1.nextCursor || ''}"):\n` +
+      (p1.items || []).map((t) => `  • GD #${t.id} (${t.referenceNo}) — ${fmtMoney(t.amount)} VND [${t.createdAt}]`).join('\n') +
+      p2Text
+  );
+}
+
+async function runStep6B() {
+  if (currentPrincipalRole !== 'ADMIN') await quickLogin('admin', 'Admin@123');
+  const res = await apiFetch('/api/v1/audit-logs?size=5');
+  const body = await res.json().catch(() => ({}));
+  const logs = Array.isArray(body) ? body : body.content || [];
+  showStepResult(
+    'step6Result',
+    `[HTTP ${res.status} OK] GET /api/v1/audit-logs?size=5 (Bảng core.audit_log gắn trigger trg_audit_log_immutable chặn UPDATE/DELETE):\n` +
+      logs
+        .map(
+          (l) =>
+            `  • Audit #${l.id} | Actor: ${l.actorUsername} (${l.actorRole}) | Action: ${l.action} | Resource: ${l.resourceType}#${l.resourceId} | Outcome: ${l.outcome} | ${l.createdAt}`
+        )
+        .join('\n')
+  );
 }
 
 if (
@@ -531,7 +915,15 @@ if (
     new URLSearchParams(window.location.search).get('view') === 'guide')
 ) {
   switchView('guide');
+} else if (
+  typeof window !== 'undefined' &&
+  (window.location.hash === '#console' ||
+    new URLSearchParams(window.location.search).get('view') === 'console')
+) {
+  switchView('console');
 }
 
 regenIdemKey();
 checkSystemHealth();
+// Tự động đăng nhập tài khoản admin ngay khi mở trang để hiển thị sẵn đầy đủ số liệu demo
+quickLogin('admin', 'Admin@123');

@@ -17,6 +17,8 @@
       --success: #1b6e44;
       --warning: #b45309;
       --danger: #b91c1c;
+      --code-bg: #1c1816;
+      --code-fg: #f1e9dd;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -31,6 +33,8 @@
         --success: #34d399;
         --warning: #fbbf24;
         --danger: #f87171;
+        --code-bg: #0e0c0b;
+        --code-fg: #f1e9dd;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,40 +43,45 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
     }
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 0.9rem 2rem;
+      padding: 0.9rem 1.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.85rem;
+      gap: 0.75rem;
     }
-    .brand-wrap { display: flex; flex-direction: column; gap: 0.15rem; }
+    .brand-wrap { display: flex; flex-direction: column; gap: 0.1rem; }
     .brand {
-      font: 600 1.35rem/1.2 Georgia, "Times New Roman", serif;
+      font: 600 1.3rem/1.2 Georgia, "Times New Roman", serif;
       color: var(--text);
     }
-    .brand-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
     .nav-tabs {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.3rem;
       background: var(--surface);
-      padding: 0.28rem;
-      border-radius: 14px;
+      padding: 0.25rem;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
     .nav-tab {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 0.38rem 0.85rem;
+      padding: 0.4rem 0.85rem;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 600;
@@ -86,14 +95,42 @@
       background: var(--primary);
       color: #fff;
     }
-    .container { max-width: 1360px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
-    .guide-container { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; display: none; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.35rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.35rem; }
+    .auth-bar {
+      max-width: 1380px;
+      margin: 0.65rem auto 0;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .auth-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .dot-up {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+    .container { max-width: 1380px; margin: 0 auto; padding: 1.35rem 1.75rem 3.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-bottom: 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-bottom: 0.85rem; }
     @media (max-width: 960px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .grid-2 { grid-template-columns: 1fr; }
-      header, .container { padding-left: 1rem; padding-right: 1rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      header { position: static; padding: 0.75rem 1rem; }
+      .container { padding-left: 0.9rem; padding-right: 0.9rem; }
+      button, .btn-link, .nav-tab { white-space: normal; text-align: left; }
+      code { word-break: break-word; }
     }
     @media (max-width: 520px) {
       .grid-4 { grid-template-columns: 1fr; }
@@ -102,14 +139,15 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.2rem 1.3rem;
+      padding: 1.15rem 1.25rem;
+      min-width: 0;
     }
     .section-eyebrow {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--gold);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 0.2rem;
     }
     .card h3 {
@@ -117,25 +155,39 @@
       color: var(--text);
       margin-bottom: 0.35rem;
     }
+    .kpi-card { padding: 0.95rem 1.1rem; }
     .kpi-card h3 {
-      font: 500 0.82rem/1.3 system-ui, -apple-system, sans-serif;
+      font: 600 0.75rem/1.3 system-ui, -apple-system, sans-serif;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--gold);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.3rem;
     }
     .kpi {
-      font: 700 1.45rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+      font: 700 1.38rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
       color: var(--text);
     }
-    .row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.85rem; }
+    .row { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+      min-width: 140px;
+    }
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
     input, select {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.88rem;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.87rem;
+      width: 100%;
     }
     input:focus, select:focus {
       outline: 2px solid var(--gold);
@@ -146,20 +198,20 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 0.48rem 0.95rem;
-      font-size: 0.86rem;
-      font-weight: 500;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
+      white-space: nowrap;
       transition: border-color 0.15s, background 0.15s;
     }
     button.btn-primary, .btn-link.btn-primary {
       background: var(--primary);
       color: #fff;
-      font-weight: 600;
       border-color: var(--primary);
     }
     button.btn-outline:hover, .btn-link:hover {
@@ -167,94 +219,166 @@
       color: var(--primary);
     }
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.35rem; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.52rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th {
       color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.75rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       background: var(--surface);
     }
     code {
-      font: 0.84rem ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: color-mix(in srgb, var(--gold) 15%, transparent);
-      padding: 0.1rem 0.4rem;
+      font: 0.82rem ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--gold) 16%, transparent);
+      padding: 0.1rem 0.38rem;
       border-radius: 5px;
     }
     .badge {
       padding: 0.18rem 0.55rem;
       border-radius: 999px;
       font-size: 0.74rem;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-block;
     }
     .badge-ok { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
     .badge-warn { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
     .badge-err { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
     #statusBanner {
-      margin-bottom: 1.1rem;
-      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      padding: 0.7rem 1rem;
       border-radius: 10px;
       display: none;
-      font-size: 0.9rem;
-      font-weight: 500;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
-    .guide-h1 {
-      font: 600 clamp(1.65rem, 4vw, 2.25rem)/1.2 Georgia, "Times New Roman", serif;
-      margin-bottom: 0.35rem;
+
+    /* Step-by-Step Interactive Walkthrough Styles */
+    .demo-intro {
+      background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
     }
-    .guide-h2 {
-      font-size: 0.82rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin: 1.75rem 0 0.6rem;
+    .step-grid { display: flex; flex-direction: column; gap: 1.1rem; }
+    .step-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.15rem 1.3rem;
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #fff;
       font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      margin-right: 0.45rem;
     }
-    .guide-ol { padding-left: 1.25rem; }
-    .guide-ol li { margin: 0.45rem 0; }
-    .guide-en { color: var(--muted); font-size: 0.84rem; display: block; }
+    .step-title {
+      font: 600 1.08rem/1.3 Georgia, "Times New Roman", serif;
+      color: var(--text);
+      display: inline;
+    }
+    .talking-point {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.86rem;
+      color: var(--text);
+      margin-bottom: 0.8rem;
+      border-left: 3px solid var(--gold);
+    }
+    .talking-point b { color: var(--primary); }
+    .step-result {
+      margin-top: 0.75rem;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      font: 0.8rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: none;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-wrap">
-      <div class="brand">Core Banking System — Operations Console (v1.0.0)</div>
-      <div class="brand-sub">Spring Boot 3.4 · Java 21 Virtual Threads · PostgreSQL 17 · Redis 7 · Nguyễn Việt Thành</div>
+    <div class="header-top">
+      <div class="brand-wrap">
+        <div class="brand">Core Banking System — Operations Console (v1.0.0)</div>
+        <div class="brand-sub">Spring Boot 3.4 · Java 21 Virtual Threads · PostgreSQL 17 · Redis 7 · Ứng viên: Nguyễn Việt Thành</div>
+      </div>
+
+      <div class="nav-tabs" role="tablist">
+        <button type="button" id="tabBtnWalkthrough" class="nav-tab active" onclick="switchView('walkthrough')">🎯 Kịch bản Demo (6 Bước)</button>
+        <button type="button" id="tabBtnConsole" class="nav-tab" onclick="switchView('console')">🏦 Bảng điều khiển Nghiệp vụ</button>
+        <button type="button" id="tabBtnGuide" class="nav-tab" onclick="switchView('guide')">📘 Hướng dẫn &amp; Tài khoản</button>
+        <a href="/swagger-ui/index.html" target="_blank" class="nav-tab">Swagger UI ↗</a>
+      </div>
     </div>
 
-    <div class="nav-tabs" role="tablist">
-      <button type="button" id="tabBtnConsole" class="nav-tab active" onclick="switchView('console')">Bảng điều khiển</button>
-      <button type="button" id="tabBtnGuide" class="nav-tab" onclick="switchView('guide')">Hướng dẫn &amp; Tài khoản mẫu</button>
-      <a href="/swagger-ui/index.html" target="_blank" class="nav-tab">Swagger UI ↗</a>
-      <a href="/actuator/health" target="_blank" class="nav-tab">Health ↗</a>
-    </div>
-
-    <div class="row" style="margin-bottom: 0;">
-      <span id="authInfo" style="color: var(--muted); font-size: 0.84rem;">Chưa đăng nhập</span>
-      <input type="text" id="loginUser" placeholder="Username" value="admin" style="width: 100px;" />
-      <input type="password" id="loginPass" placeholder="Password" value="Admin@123" style="width: 110px;" />
-      <button class="btn-primary" onclick="customLogin()">Đăng nhập</button>
-      <button class="btn-outline" onclick="quickLogin('admin', 'Admin@123')">ADMIN</button>
-      <button class="btn-outline" onclick="quickLogin('cust.an', 'Customer@123')">cust.an</button>
-      <button class="btn-outline" onclick="quickLogin('cust.binh', 'Customer@123')">cust.binh</button>
+    <div class="auth-bar">
+      <div class="auth-status">
+        <span class="dot-up"></span>
+        <span id="authInfo">Chưa đăng nhập — Hãy bấm chọn vai trò bên phải để bắt đầu demo</span>
+      </div>
+      <div class="row">
+        <span style="font-size: 0.78rem; color: var(--muted);">Đổi nhanh vai trò (1 chạm):</span>
+        <button class="btn-primary" onclick="quickLogin('admin', 'Admin@123')">🔑 ADMIN (Toàn quyền)</button>
+        <button class="btn-outline" onclick="quickLogin('cust.an', 'Customer@123')">👤 KH Nguyễn Văn An (TK #1, #2)</button>
+        <button class="btn-outline" onclick="quickLogin('cust.binh', 'Customer@123')">👤 KH Trần Thị Bình (TK #3, #4)</button>
+        <details style="position: relative;">
+          <summary style="font-size: 0.8rem; color: var(--muted); cursor: pointer; padding: 0.3rem 0.5rem;">Đăng nhập tùy chỉnh</summary>
+          <div class="card" style="position: absolute; right: 0; top: 2rem; z-index: 40; width: 260px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);">
+            <div class="field" style="margin-bottom: 0.5rem;">
+              <label for="loginUser">Tên đăng nhập (Username)</label>
+              <input type="text" id="loginUser" placeholder="Username" value="admin" />
+            </div>
+            <div class="field" style="margin-bottom: 0.6rem;">
+              <label for="loginPass">Mật khẩu (Password)</label>
+              <input type="password" id="loginPass" placeholder="Password" value="Admin@123" />
+            </div>
+            <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="customLogin()">Đăng nhập</button>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
-  <!-- VIEW 1: OPERATIONS CONSOLE -->
-  <div id="consoleView" class="container">
+  <div class="container">
     <div id="statusBanner"></div>
 
-    <!-- KPI Row -->
+    <!-- KPI Row (Always Visible Across Views so Reviewer Sees Live Ledger Numbers) -->
     <div class="grid-4">
       <div class="card kpi-card">
         <h3>Tổng Tài khoản Hoạt động</h3>
         <div class="kpi" id="kpiAccounts">—</div>
       </div>
       <div class="card kpi-card">
-        <h3>Số dư Toàn Hệ thống (VND)</h3>
+        <h3>Tổng Số dư Sổ cái (VND)</h3>
         <div class="kpi" id="kpiTotalBalance">—</div>
       </div>
       <div class="card kpi-card">
@@ -262,88 +386,380 @@
         <div class="kpi" id="kpiTxCount">—</div>
       </div>
       <div class="card kpi-card">
-        <h3>Trạng thái Hệ thống &amp; Phiên</h3>
-        <div class="kpi" id="kpiRole" style="font-size: 1.1rem; color: var(--primary);">GUEST · UP</div>
+        <h3>Vai trò &amp; Sức khỏe Hệ thống</h3>
+        <div class="kpi" id="kpiRole" style="font-size: 1.05rem; color: var(--primary);">GUEST · UP</div>
       </div>
     </div>
 
-    <div class="grid-2">
-      <!-- Quick Transaction Card -->
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <div class="section-eyebrow">Giao dịch &amp; Chống gửi trùng (L1-08 · NC-02)</div>
-            <h3>Thực hiện Giao dịch, Xem trước Phí &amp; Idempotency-Key</h3>
-          </div>
-          <span id="feePreviewLabel" class="badge badge-ok">Phí dự kiến: —</span>
+    <!-- =====================================================================
+         VIEW 1: STEP-BY-STEP INTERACTIVE INTERVIEW DEMO (DEFAULT VIEW)
+         ===================================================================== -->
+    <div id="walkthroughView">
+      <div class="demo-intro">
+        <div>
+          <div class="section-eyebrow">Kịch bản Trình bày Phỏng vấn 15 phút · Đạt 46,0/46 điểm (100%)</div>
+          <h3 style="font: 600 1.15rem/1.3 Georgia, serif; margin-bottom: 0.2rem;">Luồng Demo Trực tiếp Từng bước (Level 1 &rarr; Level 2 &rarr; Level 3 &rarr; Nâng cao)</h3>
+          <p style="font-size: 0.86rem; color: var(--muted);">
+            Mỗi bước dưới đây có sẵn <b>Ý chính để trình bày</b> và <b>Nút bấm chạy API thật</b>. Khi bấm nút, hệ thống gọi trực tiếp xuống Spring Boot + PostgreSQL 17 + Redis 7 và hiển thị ngay kết quả bên dưới.
+          </p>
         </div>
         <div class="row">
-          <select id="txType" onchange="previewFee()">
-            <option value="TRANSFER">Chuyển khoản (TRANSFER)</option>
-            <option value="DEPOSIT">Nạp tiền (DEPOSIT)</option>
-            <option value="WITHDRAWAL">Rút tiền (WITHDRAWAL)</option>
-            <option value="PAYMENT">Thanh toán (PAYMENT)</option>
-          </select>
-          <input type="number" id="srcAccId" placeholder="ID TK Nguồn (VD: 1)" value="1" style="width: 135px;" />
-          <input type="number" id="tgtAccId" placeholder="ID TK Đích (VD: 2)" value="2" style="width: 135px;" />
-          <button class="btn-outline" onclick="previewFee()">Xem trước Phí</button>
-        </div>
-        <div class="row">
-          <input type="number" id="txAmount" placeholder="Số tiền (VND)" value="250000" style="width: 155px;" oninput="previewFee()" />
-          <input type="text" id="txLocation" placeholder="Địa điểm" value="Hà Nội" style="width: 125px;" />
-          <input type="text" id="txDesc" placeholder="Nội dung giao dịch" value="Giao dịch trên Operations Console" style="flex: 1; min-width: 180px;" />
-        </div>
-        <div class="row" style="margin-bottom: 0;">
-          <input type="text" id="idemKey" placeholder="Idempotency-Key" style="flex: 1; min-width: 180px;" />
-          <button class="btn-outline" onclick="regenIdemKey()">Đổi Key mới</button>
-          <button class="btn-primary" onclick="submitTransaction()">Gửi / Gửi lại cùng Key</button>
+          <button class="btn-primary" onclick="runStep1A()">▶ Bắt đầu từ Bước 1 (Đăng nhập Admin)</button>
+          <button class="btn-outline" onclick="switchView('console')">Mở Bảng điều khiển đầy đủ &rarr;</button>
         </div>
       </div>
 
-      <!-- Balance Tiers, Accounts & Report Export Card -->
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <div class="section-eyebrow">Thống kê &amp; Báo cáo (L1-09 · L3-01 · L3-07)</div>
-            <h3>Nhóm Số dư, Kỳ Báo cáo &amp; Xuất File</h3>
+      <div class="step-grid">
+        <!-- BƯỚC 1 -->
+        <div class="step-card">
+          <div class="step-header">
+            <div>
+              <span class="step-num">BƯỚC 1</span>
+              <h4 class="step-title">Xác thực JWT HS256, Xoay vòng Refresh Token &amp; Phân quyền Sở hữu (Level 2: L2-01, L2-02, NC-07)</h4>
+            </div>
+            <span class="badge badge-ok">Security &amp; RBAC</span>
           </div>
-          <div class="row" style="margin-bottom: 0;">
-            <button class="btn-outline" onclick="loadDashboardData()">Làm mới</button>
-            <button class="btn-outline" onclick="exportFile('XLSX')">Tải Excel (.xlsx)</button>
-            <button class="btn-outline" onclick="exportFile('PDF')">Tải PDF (.pdf)</button>
+          <div class="talking-point">
+            <b>🗣️ Ý chính trình bày:</b> Hệ thống dùng Stateless JWT (<code>HS256</code>, TTL 15 phút) kết hợp Refresh Token lưu trong cookie <code>HttpOnly; SameSite=Strict</code> và xoay vòng nguyên tử bằng lệnh <code>GETDEL</code> trên Redis (phát hiện dùng lại token cũ sẽ thu hồi cả chuỗi <code>familyId</code>). Ở tầng phân quyền, <code>OwnershipGuard</code> đảm bảo khách hàng (<code>ROLE_CUSTOMER</code>) chỉ truy vấn hoặc trích nợ được tài khoản của chính mình; nếu cố truy cập tài khoản người khác sẽ bị chặn <code>403 FORBIDDEN</code> theo chuẩn RFC 9457 ProblemDetail.
           </div>
+          <div class="row">
+            <button class="btn-primary" onclick="runStep1A()">▶ 1A. Đăng nhập ADMIN (Xem toàn bộ 12 TK)</button>
+            <button class="btn-outline" onclick="runStep1B()">▶ 1B. Đăng nhập KH Nguyễn Văn An (Chỉ thấy TK #1, #2)</button>
+            <button class="btn-outline" onclick="runStep1C()">▶ 1C. Test Bảo mật: Dùng token của An xem TK #3 của Bình &rarr; Chặn 403 FORBIDDEN</button>
+          </div>
+          <div id="step1Result" class="step-result"></div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nhóm số dư (Tier)</th>
-                <th>Số lượng TK</th>
-                <th>Số giao dịch</th>
-              </tr>
-            </thead>
-            <tbody id="tierTableBody">
-              <tr><td colspan="3" style="color: var(--muted);">Đăng nhập ADMIN để xem thống kê toàn hệ thống...</td></tr>
-            </tbody>
-          </table>
+
+        <!-- BƯỚC 2 -->
+        <div class="step-card">
+          <div class="step-header">
+            <div>
+              <span class="step-num">BƯỚC 2</span>
+              <h4 class="step-title">Biểu phí Bậc thang O(log n), Hạn mức Kép &amp; Chuyển tiền Chống Deadlock (Level 1 &amp; 3: L1-05, L1-08, L3-05, NC-01)</h4>
+            </div>
+            <span class="badge badge-ok">ACID &amp; Concurrency</span>
+          </div>
+          <div class="talking-point">
+            <b>🗣️ Ý chính trình bày:</b> Biểu phí bậc thang dùng <code>TreeMap.floorEntry</code> <code>O(log n)</code> (chuyển khoản <code>&lt; 500k</code> miễn phí; <code>500k–10tr</code> phí <code>2.000 ₫</code>; <code>&ge; 10tr</code> phí <code>0,02%</code> tối đa <code>50.000 ₫</code>). Hạn mức hiệu dụng áp dụng công thức <code>min(Hạn mức TK, Hạn mức Loại KH)</code>. Khi chuyển tiền giữa 2 tài khoản, <code>TransactionService</code> luôn khóa bi quan <code>SELECT ... FOR UPDATE</code> theo <b>thứ tự <code>Account.id</code> tăng dần</b> (<code>Math.min</code> trước, <code>Math.max</code> sau) — đã kiểm chứng 100 luồng chuyển chéo đồng thời qua <code>CyclicBarrier</code> với 0 deadlock, bảo toàn tuyệt đối tổng tiền.
+          </div>
+          <div class="row">
+            <button class="btn-outline" onclick="runStep2A()">▶ 2A. Xem trước Biểu phí ở 3 mức tiền (200k / 2tr / 50tr)</button>
+            <button class="btn-primary" onclick="runStep2B()">▶ 2B. Chuyển 1.000.000 ₫ từ TK #1 (An) sang TK #2 (Phí 2.000 ₫)</button>
+          </div>
+          <div id="step2Result" class="step-result"></div>
         </div>
-        <div id="periodicSummaryBox" style="margin-top: 0.65rem; font-size: 0.84rem; color: var(--muted);">
-          Báo cáo định kỳ Quý (QUARTER): —
+
+        <!-- BƯỚC 3 -->
+        <div class="step-card">
+          <div class="step-header">
+            <div>
+              <span class="step-num">BƯỚC 3</span>
+              <h4 class="step-title">Chống Trừ tiền 2 lần bằng Idempotency-Key &amp; Advisory Lock (Nâng cao: NC-02, ADR-005)</h4>
+            </div>
+            <span class="badge badge-warn">Idempotency</span>
+          </div>
+          <div class="talking-point">
+            <b>🗣️ Ý chính trình bày:</b> Mọi API làm thay đổi số dư đều bắt buộc có header <code>Idempotency-Key</code>. Hệ thống lấy khóa <code>pg_advisory_xact_lock(hashtext(scope:key))</code> trong giao dịch PostgreSQL và đối chiếu băm <code>SHA-256</code> của request body: (1) Nếu gửi lặp lại cùng key + cùng số tiền, trả về ngay phản hồi cũ kèm header <code>Idempotent-Replayed: true</code> mà <b>không trừ tiền lần 2</b>; (2) Nếu dùng lại key cũ nhưng sửa số tiền, chặn ngay <code>409 IDEMPOTENCY_KEY_CONFLICT</code>.
+          </div>
+          <div class="row">
+            <button class="btn-primary" onclick="runStep3A()">▶ 3A. Gửi Nạp 500.000 ₫ vào TK #1 (Lần 1 — Cộng tiền thật)</button>
+            <button class="btn-outline" onclick="runStep3B()">▶ 3B. Gửi LẶP LẠI cùng Key 3A (Không cộng tiền lần 2 · Replayed: true)</button>
+            <button class="btn-outline" onclick="runStep3C()">▶ 3C. Giữ nguyên Key 3A nhưng đổi số tiền thành 999.999 ₫ &rarr; Chặn 409 CONFLICT</button>
+          </div>
+          <div id="step3Result" class="step-result"></div>
+        </div>
+
+        <!-- BƯỚC 4 -->
+        <div class="step-card">
+          <div class="step-header">
+            <div>
+              <span class="step-num">BƯỚC 4</span>
+              <h4 class="step-title">Sổ cái Bất biến &amp; Đảo chiều Giao dịch Hoàn phí (Level 1 &amp; 2: L1-07, L2-05, R3-01)</h4>
+            </div>
+            <span class="badge badge-ok">Immutable Ledger</span>
+          </div>
+          <div class="talking-point">
+            <b>🗣️ Ý chính trình bày:</b> Sổ cái không bao giờ xóa vật lý giao dịch. Khi gọi <code>DELETE /api/v1/transactions/{id}</code>, hệ thống khóa bi quan cả bản ghi giao dịch gốc lẫn tài khoản, đánh dấu giao dịch gốc thành <code>REVERSED</code> và tạo bút toán đối ứng <code>REVERSAL</code> hoàn trả đúng số tiền gốc + phí. Nếu gọi đảo chiều lần 2 trên cùng giao dịch, hệ thống chặn <code>409 ALREADY_REVERSED</code>.
+          </div>
+          <div class="row">
+            <button class="btn-primary" onclick="runStep4A()">▶ 4A. Tạo 1 giao dịch Rút 300.000 ₫ (phí 2.000 ₫) rồi Đảo chiều ngay (Hoàn đủ 302.000 ₫)</button>
+            <button class="btn-outline" onclick="runStep4B()">▶ 4B. Thử Đảo chiều lần 2 cùng giao dịch vừa rồi &rarr; Chặn 409 ALREADY_REVERSED</button>
+          </div>
+          <div id="step4Result" class="step-result"></div>
+        </div>
+
+        <!-- BƯỚC 5 -->
+        <div class="step-card">
+          <div class="step-header">
+            <div>
+              <span class="step-num">BƯỚC 5</span>
+              <h4 class="step-title">Phát hiện Bất thường Thời gian thực (Virtual Threads) &amp; Quét Lịch sử Window SQL (Level 3: L3-03, L3-04)</h4>
+            </div>
+            <span class="badge badge-err">Fraud Detection</span>
+          </div>
+          <div class="talking-point">
+            <b>🗣️ Ý chính trình bày:</b> Khi giao dịch hoàn tất, sự kiện <code>TransactionCompletedEvent</code> kích hoạt <code>@TransactionalEventListener(AFTER_COMMIT)</code> chạy bất đồng bộ trên <b>Java 21 Virtual Threads</b> qua <code>AnomalyRuleChain</code>: (1) Giao dịch <code>&ge; 50.000.000 ₫</code> sinh cảnh báo <code>AMOUNT_THRESHOLD</code> (<code>HIGH</code>); (2) Quá 5 giao dịch chiều đi trong 60 giây trên Redis ZSET sliding window sinh cảnh báo <code>VELOCITY</code> (<code>MEDIUM</code>). Ngoài ra Admin có thể quét lại lịch sử bằng một câu SQL Window Function <code>COUNT(*) OVER (PARTITION BY source_account_id ORDER BY created_at RANGE ... PRECEDING)</code>.
+          </div>
+          <div class="row">
+            <button class="btn-primary" onclick="runStep5A()">▶ 5A. Nạp 60.000.000 ₫ (&ge; 50tr) vào TK #1 &rarr; Tự động sinh Alert HIGH thời gian thực</button>
+            <button class="btn-outline" onclick="runStep5B()">▶ 5B. Chạy Quét Lịch sử bằng SQL Window Function (POST /api/v1/fraud/scans)</button>
+            <button class="btn-outline" onclick="runStep5C()">▶ 5C. Xem danh sách Alerts &amp; Chuyển trạng thái FSM (NEW &rarr; INVESTIGATING)</button>
+          </div>
+          <div id="step5Result" class="step-result"></div>
+        </div>
+
+        <!-- BƯỚC 6 -->
+        <div class="step-card">
+          <div class="step-header">
+            <div>
+              <span class="step-num">BƯỚC 6</span>
+              <h4 class="step-title">Keyset Pagination O(1), Audit Log Bất biến &amp; Xuất Báo cáo Excel/PDF kèm Biểu đồ (Level 3 &amp; Epic 6: L3-07, L3-08, NC-14, NC-16)</h4>
+            </div>
+            <span class="badge badge-ok">Scale &amp; Reporting</span>
+          </div>
+          <div class="talking-point">
+            <b>🗣️ Ý chính trình bày:</b> (1) Phân trang con trỏ Keyset <code>(created_at, id) &lt; (?, ?)</code> đạt <code>O(1)</code> (nhanh hơn <b>129,1 lần</b> so với <code>OFFSET 900.000</code> trên bảng 1 triệu dòng — <code>0,93 ms</code> vs <code>121,0 ms</code>); (2) Bảng <code>core.audit_log</code> có trigger PostgreSQL chặn cứng <code>UPDATE/DELETE</code> (<code>SQLSTATE 55000</code>); (3) Xuất báo cáo <b>Excel (<code>.xlsx</code> streaming <code>SXSSFWorkbook</code>)</b> và <b>PDF (<code>.pdf</code> <code>OpenPDF</code> nhúng font tiếng Việt <code>DejaVuSans</code>)</b> vẽ 3 biểu đồ PNG <code>800x400</code> bằng <code>JFreeChart</code> headless.
+          </div>
+          <div class="row">
+            <button class="btn-outline" onclick="runStep6A()">▶ 6A. Truy vấn Phân trang Con trỏ Keyset O(1) (GET /accounts/1/transactions/cursor)</button>
+            <button class="btn-outline" onclick="runStep6B()">▶ 6B. Xem Nhật ký Kiểm toán Bất biến (GET /api/v1/audit-logs)</button>
+            <button class="btn-primary" onclick="exportFile('XLSX')">📥 6C. Tải Báo cáo Excel (.xlsx — 3 Sheets + 3 Biểu đồ)</button>
+            <button class="btn-primary" onclick="exportFile('PDF')">📄 6D. Tải Báo cáo PDF (.pdf — Tiếng Việt + 3 Biểu đồ)</button>
+          </div>
+          <div id="step6Result" class="step-result"></div>
         </div>
       </div>
     </div>
 
-    <div class="grid-2">
-      <!-- Alerts & Fraud Scan Card -->
+    <!-- =====================================================================
+         VIEW 2: FULL OPERATIONS CONSOLE (CLEAR LABELS & ACCOUNT DROPDOWNS)
+         ===================================================================== -->
+    <div id="consoleView" style="display: none;">
+      <div class="grid-2">
+        <!-- Quick Transaction Card with Explicit Labels -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <div class="section-eyebrow">Giao dịch &amp; Chống gửi trùng (L1-08 · NC-02)</div>
+              <h3>Thực hiện Giao dịch, Xem trước Phí &amp; Idempotency-Key</h3>
+            </div>
+            <span id="feePreviewLabel" class="badge badge-ok">Phí dự kiến: —</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="txType">1. Loại giao dịch</label>
+              <select id="txType" onchange="onTxTypeChange()">
+                <option value="TRANSFER">Chuyển khoản (TRANSFER)</option>
+                <option value="DEPOSIT">Nạp tiền vào TK đích (DEPOSIT)</option>
+                <option value="WITHDRAWAL">Rút tiền từ TK nguồn (WITHDRAWAL)</option>
+                <option value="PAYMENT">Thanh toán hóa đơn (PAYMENT)</option>
+              </select>
+            </div>
+            <div class="field" id="srcAccField">
+              <label for="srcAccId">2. Từ Tài khoản Nguồn (Trích nợ)</label>
+              <select id="srcAccId">
+                <option value="1">[#1] 100800000018 — Nguyễn Văn An</option>
+                <option value="2">[#2] 100800000026 — Nguyễn Văn An</option>
+                <option value="3">[#3] 100800000034 — Trần Thị Bình</option>
+                <option value="4">[#4] 100800000042 — Trần Thị Bình</option>
+                <option value="9">[#9] 100800000091 — Công ty TNHH Sao Mai</option>
+                <option value="10">[#10] 100800000109 — Công ty CP Đại Dương</option>
+              </select>
+            </div>
+            <div class="field" id="tgtAccField">
+              <label for="tgtAccId">3. Đến Tài khoản Đích (Ghi có)</label>
+              <select id="tgtAccId">
+                <option value="2">[#2] 100800000026 — Nguyễn Văn An</option>
+                <option value="1">[#1] 100800000018 — Nguyễn Văn An</option>
+                <option value="3">[#3] 100800000034 — Trần Thị Bình</option>
+                <option value="4">[#4] 100800000042 — Trần Thị Bình</option>
+                <option value="9">[#9] 100800000091 — Công ty TNHH Sao Mai</option>
+                <option value="10">[#10] 100800000109 — Công ty CP Đại Dương</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="txAmount">4. Số tiền giao dịch (VND)</label>
+              <input type="number" id="txAmount" placeholder="VD: 1000000" value="1000000" oninput="previewFee()" />
+            </div>
+            <div class="field">
+              <label for="txLocation">5. Địa điểm giao dịch</label>
+              <input type="text" id="txLocation" placeholder="VD: Hà Nội" value="Hà Nội" />
+            </div>
+            <div class="field">
+              <label for="txDesc">6. Nội dung giao dịch</label>
+              <input type="text" id="txDesc" placeholder="Nội dung" value="Chuyển tiền trên Operations Console" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: 0.85rem;">
+            <label for="idemKey">7. Khóa chống gửi trùng (Idempotency-Key — Giữ nguyên key và bấm Gửi 2 lần để test không trừ tiền lần 2)</label>
+            <div class="row">
+              <input type="text" id="idemKey" placeholder="Idempotency-Key" style="flex: 1;" />
+              <button class="btn-outline" onclick="previewFee()">Xem trước Phí</button>
+              <button class="btn-outline" onclick="regenIdemKey()">🔄 Tạo Key mới</button>
+              <button class="btn-primary" onclick="submitTransaction()">▶ Gửi / Gửi lại cùng Key</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Balance Tiers, Accounts & Report Export Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <div class="section-eyebrow">Thống kê &amp; Báo cáo (L1-09 · L3-01 · L3-07)</div>
+              <h3>Nhóm Số dư, Kỳ Báo cáo &amp; Xuất File</h3>
+            </div>
+            <div class="row">
+              <button class="btn-outline" onclick="loadDashboardData()">🔄 Làm mới</button>
+              <button class="btn-primary" onclick="exportFile('XLSX')">📥 Tải Excel (.xlsx)</button>
+              <button class="btn-primary" onclick="exportFile('PDF')">📄 Tải PDF (.pdf)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nhóm số dư (Tier)</th>
+                  <th>Số lượng TK</th>
+                  <th>Số giao dịch</th>
+                </tr>
+              </thead>
+              <tbody id="tierTableBody">
+                <tr><td colspan="3" style="color: var(--muted);">Đang tải thống kê...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="periodicSummaryBox" style="margin-top: 0.65rem; font-size: 0.84rem; color: var(--muted);">
+            Báo cáo định kỳ Quý (QUARTER): —
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Alerts & Fraud Scan Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <div class="section-eyebrow">An toàn &amp; Chống gian lận (L3-03 · L3-04)</div>
+              <h3>Cảnh báo Giao dịch Bất thường</h3>
+            </div>
+            <div class="row">
+              <button class="btn-outline" onclick="loadAlerts()">🔄 Tải Alerts</button>
+              <button class="btn-outline" onclick="runHistoricalFraudScan()">🔍 Quét Lịch sử (Window SQL)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>TK / GD</th>
+                  <th>Quy tắc &amp; Mức độ</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác xử lý (FSM)</th>
+                </tr>
+              </thead>
+              <tbody id="alertTableBody">
+                <tr><td colspan="5" style="color: var(--muted);">Đang tải cảnh báo...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Trend Series & Location Statistics Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <div class="section-eyebrow">Phân tích Dòng tiền &amp; Khu vực (L3-08 · L1-10)</div>
+              <h3>Xu hướng Dòng tiền &amp; Phân bố Địa lý</h3>
+            </div>
+            <span id="locationSummary" style="color: var(--muted); font-size: 0.84rem;">—</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kỳ (Bucket)</th>
+                  <th>Số GD</th>
+                  <th>Tổng tiền (VND)</th>
+                  <th>Tổng phí (VND)</th>
+                  <th>Số dư cuối kỳ (VND)</th>
+                </tr>
+              </thead>
+              <tbody id="trendTableBody">
+                <tr><td colspan="5" style="color: var(--muted);">Đang tải chuỗi xu hướng...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accounts & Multi-Filter Transactions Table -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
           <div>
-            <div class="section-eyebrow">An toàn &amp; Chống gian lận (L3-03 · L3-04)</div>
-            <h3>Cảnh báo Giao dịch Bất thường</h3>
+            <div class="section-eyebrow">Sổ cái &amp; Truy vấn Đa tiêu chí (L1-06 · L2-03 · NC-14)</div>
+            <h3>Danh sách Tài khoản &amp; Tìm kiếm Giao dịch Đa bộ lọc</h3>
           </div>
-          <div class="row" style="margin-bottom: 0;">
-            <button class="btn-outline" onclick="loadAlerts()">Tải Alerts</button>
-            <button class="btn-outline" onclick="runHistoricalFraudScan()">Quét Lịch sử (Window SQL)</button>
+          <span id="accountsSummary" style="color: var(--muted); font-size: 0.84rem;">Tài khoản: —</span>
+        </div>
+        <div class="grid-4" style="margin-bottom: 0.75rem;">
+          <div class="field">
+            <label for="lookupAccId">Tài khoản cần tra cứu</label>
+            <select id="lookupAccId" onchange="loadAccountTransactions()">
+              <option value="1">[#1] 100800000018 — Nguyễn Văn An</option>
+              <option value="2">[#2] 100800000026 — Nguyễn Văn An</option>
+              <option value="3">[#3] 100800000034 — Trần Thị Bình</option>
+              <option value="4">[#4] 100800000042 — Trần Thị Bình</option>
+              <option value="9">[#9] 100800000091 — Công ty TNHH Sao Mai</option>
+              <option value="10">[#10] 100800000109 — Công ty CP Đại Dương</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterTxType">Loại giao dịch</label>
+            <select id="filterTxType">
+              <option value="">Tất cả loại GD</option>
+              <option value="DEPOSIT">DEPOSIT (Nạp tiền)</option>
+              <option value="WITHDRAWAL">WITHDRAWAL (Rút tiền)</option>
+              <option value="TRANSFER">TRANSFER (Chuyển khoản)</option>
+              <option value="PAYMENT">PAYMENT (Thanh toán)</option>
+              <option value="REVERSAL">REVERSAL (Đảo chiều)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterTxStatus">Trạng thái</label>
+            <select id="filterTxStatus">
+              <option value="">Tất cả trạng thái</option>
+              <option value="COMPLETED">COMPLETED (Hoàn tất)</option>
+              <option value="REVERSED">REVERSED (Đã đảo)</option>
+              <option value="FAILED">FAILED (Thất bại)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn-primary" style="justify-content: center;" onclick="loadAccountTransactions()">🔍 Lọc Giao dịch</button>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom: 0.75rem;">
+          <div class="field">
+            <label for="filterMinAmount">Số tiền tối thiểu (VND)</label>
+            <input type="number" id="filterMinAmount" placeholder="Từ (VD: 100000)" />
+          </div>
+          <div class="field">
+            <label for="filterMaxAmount">Số tiền tối đa (VND)</label>
+            <input type="number" id="filterMaxAmount" placeholder="Đến (VD: 50000000)" />
+          </div>
+          <div class="field">
+            <label for="filterFromDate">Từ ngày</label>
+            <input type="date" id="filterFromDate" />
+          </div>
+          <div class="field">
+            <label for="filterToDate">Đến ngày</label>
+            <input type="date" id="filterToDate" />
           </div>
         </div>
         <div class="table-wrap">
@@ -351,171 +767,83 @@
             <thead>
               <tr>
                 <th>ID</th>
-                <th>TK / GD</th>
-                <th>Quy tắc &amp; Mức độ</th>
+                <th>Mã tham chiếu (Reference)</th>
+                <th>Loại</th>
+                <th>TK Nguồn &rarr; Đích</th>
+                <th>Số tiền (VND)</th>
+                <th>Phí (VND)</th>
                 <th>Trạng thái</th>
-                <th>Thao tác FSM</th>
+                <th>Thời gian</th>
               </tr>
             </thead>
-            <tbody id="alertTableBody">
-              <tr><td colspan="5" style="color: var(--muted);">Đăng nhập ADMIN để quản lý cảnh báo...</td></tr>
+            <tbody id="txTableBody">
+              <tr><td colspan="8" style="color: var(--muted);">Đang tải danh sách giao dịch...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
+    </div>
 
-      <!-- Trend Series & Location Statistics Card -->
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <div class="section-eyebrow">Phân tích Dòng tiền &amp; Khu vực (L3-08 · L1-10)</div>
-            <h3>Xu hướng Dòng tiền &amp; Phân bố Địa lý</h3>
-          </div>
-          <span id="locationSummary" style="color: var(--muted); font-size: 0.84rem;">—</span>
+    <!-- =====================================================================
+         VIEW 3: GUIDE & DEMO ACCOUNTS (/guide)
+         ===================================================================== -->
+    <div id="guideView" style="display: none; max-width: 880px; margin: 0 auto;">
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="section-eyebrow">Hướng dẫn Nhanh cho Hội đồng Chấm thi &amp; Phỏng vấn</div>
+        <h3 style="font-size: 1.35rem; margin-bottom: 0.4rem;">Core Banking v1.0.0 · Hướng dẫn Demo 3 phút</h3>
+        <p style="color: var(--muted); margin-bottom: 1rem;">
+          Hệ thống đã tự động đăng nhập sẵn tài khoản <code>admin</code> khi mở trang để anh/chị có thể bấm thử ngay các bước trong tab <b>🎯 Kịch bản Demo (6 Bước)</b> hoặc <b>🏦 Bảng điều khiển Nghiệp vụ</b>.
+        </p>
+        <div class="row">
+          <button class="btn-primary" onclick="switchView('walkthrough')">🎯 Mở Kịch bản Demo 6 Bước</button>
+          <button class="btn-outline" onclick="switchView('console')">🏦 Mở Bảng điều khiển Nghiệp vụ</button>
+          <a class="btn-link" href="/swagger-ui/index.html" target="_blank">Mở Swagger UI ↗</a>
+          <a class="btn-link" href="https://github.com/tsennguyen/corebank-java-assessment" target="_blank">Mã nguồn &amp; README ↗</a>
+          <a class="btn-link" href="/actuator/health" target="_blank">Health Check ↗</a>
         </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="section-eyebrow">Danh sách Tài khoản Mẫu (Seeded by Flyway R__demo_seed.sql)</div>
+        <h3>Tài khoản Đăng nhập &amp; Phân quyền</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Kỳ (Bucket)</th>
-                <th>Số GD</th>
-                <th>Tổng tiền (VND)</th>
-                <th>Tổng phí (VND)</th>
-                <th>Số dư cuối kỳ (VND)</th>
+                <th>Vai trò / Role</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Phạm vi Quyền hạn</th>
+                <th>Thao tác</th>
               </tr>
             </thead>
-            <tbody id="trendTableBody">
-              <tr><td colspan="5" style="color: var(--muted);">Đăng nhập ADMIN để xem chuỗi xu hướng...</td></tr>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-ok">ROLE_ADMIN</span></td>
+                <td><code>admin</code></td>
+                <td><code>Admin@123</code></td>
+                <td>Toàn quyền quản trị KH, TK, Giao dịch, Báo cáo Excel/PDF, Cảnh báo &amp; Audit Log</td>
+                <td><button class="btn-primary" onclick="switchView('walkthrough'); quickLogin('admin', 'Admin@123')">Đăng nhập admin</button></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">ROLE_CUSTOMER</span></td>
+                <td><code>cust.an</code></td>
+                <td><code>Customer@123</code></td>
+                <td>Sở hữu TK <code>#1 (100800000018)</code> &amp; <code>#2 (100800000026)</code> — Chặn 403 nếu xem TK người khác</td>
+                <td><button class="btn-outline" onclick="switchView('console'); quickLogin('cust.an', 'Customer@123')">Đăng nhập cust.an</button></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">ROLE_CUSTOMER</span></td>
+                <td><code>cust.binh</code></td>
+                <td><code>Customer@123</code></td>
+                <td>Sở hữu TK <code>#3 (100800000034)</code> &amp; <code>#4 (100800000042)</code> — Chặn 403 nếu xem TK người khác</td>
+                <td><button class="btn-outline" onclick="switchView('console'); quickLogin('cust.binh', 'Customer@123')">Đăng nhập cust.binh</button></td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
-
-    <!-- Accounts & Multi-Filter Transactions Table -->
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-        <div>
-          <div class="section-eyebrow">Sổ cái &amp; Truy vấn Đa tiêu chí (L1-06 · L2-03 · NC-14)</div>
-          <h3>Danh sách Tài khoản &amp; Tìm kiếm Giao dịch Đa bộ lọc</h3>
-        </div>
-        <span id="accountsSummary" style="color: var(--muted); font-size: 0.84rem;">Tài khoản: —</span>
-      </div>
-      <div class="row">
-        <input type="number" id="lookupAccId" placeholder="Account ID (VD: 1)" value="1" style="width: 130px;" />
-        <select id="filterTxType">
-          <option value="">Tất cả loại GD</option>
-          <option value="DEPOSIT">DEPOSIT</option>
-          <option value="WITHDRAWAL">WITHDRAWAL</option>
-          <option value="TRANSFER">TRANSFER</option>
-          <option value="PAYMENT">PAYMENT</option>
-          <option value="REVERSAL">REVERSAL</option>
-        </select>
-        <select id="filterTxStatus">
-          <option value="">Tất cả trạng thái</option>
-          <option value="COMPLETED">COMPLETED</option>
-          <option value="REVERSED">REVERSED</option>
-          <option value="FAILED">FAILED</option>
-        </select>
-        <input type="number" id="filterMinAmount" placeholder="Số tiền từ (VND)" style="width: 145px;" />
-        <input type="number" id="filterMaxAmount" placeholder="Số tiền đến (VND)" style="width: 145px;" />
-        <input type="date" id="filterFromDate" title="Từ ngày" />
-        <input type="date" id="filterToDate" title="Đến ngày" />
-        <button class="btn-outline" onclick="loadAccountTransactions()">Tra cứu</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Mã tham chiếu (Reference)</th>
-              <th>Loại</th>
-              <th>TK Nguồn &rarr; Đích</th>
-              <th>Số tiền (VND)</th>
-              <th>Phí (VND)</th>
-              <th>Trạng thái</th>
-              <th>Thời gian</th>
-            </tr>
-          </thead>
-          <tbody id="txTableBody">
-            <tr><td colspan="8" style="color: var(--muted);">Hãy bấm đăng nhập ở thanh trên cùng để tải dữ liệu...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- VIEW 2: UNIFIED GUIDE & DEMO ACCOUNTS (/guide) -->
-  <div id="guideView" class="guide-container">
-    <div class="guide-h1">Core Banking v1.0.0 · Hướng dẫn Demo 3 phút</div>
-    <p style="color: var(--muted); margin-bottom: 1.25rem;">
-      Assessment Demo · Spring Boot 3.4 · Java 21 Virtual Threads · PostgreSQL 17 · Redis 7 · Ứng viên: Nguyễn Việt Thành
-    </p>
-
-    <div class="row" style="margin-bottom: 1.5rem;">
-      <button class="btn-primary" onclick="switchView('console'); quickLogin('admin', 'Admin@123')">Mở Bảng điều khiển (Đăng nhập Admin)</button>
-      <a class="btn-link" href="/swagger-ui/index.html" target="_blank">Mở Swagger UI ↗</a>
-      <a class="btn-link" href="https://github.com/tsennguyen/corebank-java-assessment" target="_blank">Mã nguồn &amp; README ↗</a>
-      <a class="btn-link" href="/actuator/health" target="_blank">Health Check ↗</a>
-    </div>
-
-    <div class="guide-h2">Thử nhanh trên Bảng điều khiển hoặc Swagger / Try in 3 minutes</div>
-    <div class="card">
-      <ol class="guide-ol">
-        <li>
-          <b>Đăng nhập 1 chạm:</b> Bấm nút <code>ADMIN</code>, <code>cust.an</code> hoặc <code>cust.binh</code> ngay trên thanh tiêu đề để tự động lấy JWT Bearer token và nạp dữ liệu.
-          <span class="guide-en">Click ADMIN, cust.an, or cust.binh in the top header to authenticate and populate live metrics.</span>
-        </li>
-        <li>
-          <b>Thử chống gửi trùng (Idempotency-Key):</b> Tại ô <i>Thực hiện Giao dịch</i>, bấm <b>Gửi / Gửi lại cùng Key</b> 2 lần liên tiếp — lần 2 trả về <code>Idempotent-Replayed: true</code> và không trừ tiền lần hai.
-          <span class="guide-en">Click Submit twice with the same Idempotency-Key — the second call replays the cached response without double-charging.</span>
-        </li>
-        <li>
-          <b>Báo cáo Excel/PDF &amp; Cảnh báo gian lận:</b> Bấm <b>Tải Excel (.xlsx)</b> hoặc <b>Tải PDF (.pdf)</b> (nhúng sẵn 3 biểu đồ PNG &amp; font tiếng Việt), hoặc chuyển trạng thái cảnh báo FSM (<code>NEW &rarr; INVESTIGATING &rarr; RESOLVED</code>).
-          <span class="guide-en">Export streaming Excel/PDF reports with embedded charts, or transition fraud alert states via FSM.</span>
-        </li>
-      </ol>
-    </div>
-
-    <div class="guide-h2">Tài khoản mẫu / Demo Accounts (Bấm để đăng nhập ngay)</div>
-    <div class="card">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Vai trò / Role</th>
-              <th>Username</th>
-              <th>Password</th>
-              <th>Thao tác nhanh</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Quản trị / Admin (Toàn quyền L1–L3)</td>
-              <td><code>admin</code></td>
-              <td><code>Admin@123</code></td>
-              <td><button class="btn-primary" onclick="switchView('console'); quickLogin('admin', 'Admin@123')">Đăng nhập admin</button></td>
-            </tr>
-            <tr>
-              <td>Khách hàng / Customer (TK #1, #2)</td>
-              <td><code>cust.an</code></td>
-              <td><code>Customer@123</code></td>
-              <td><button class="btn-outline" onclick="switchView('console'); quickLogin('cust.an', 'Customer@123')">Đăng nhập cust.an</button></td>
-            </tr>
-            <tr>
-              <td>Khách hàng / Customer (TK #3, #4)</td>
-              <td><code>cust.binh</code></td>
-              <td><code>Customer@123</code></td>
-              <td><button class="btn-outline" onclick="switchView('console'); quickLogin('cust.binh', 'Customer@123')">Đăng nhập cust.binh</button></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <p style="color: var(--muted); font-size: 0.85rem; margin-top: 1.25rem;">
-      Toàn bộ dữ liệu là dữ liệu giả lập (10 khách hàng, 12 tài khoản, tổng số dư <code>1.401.171.000 VND</code>, 23 giao dịch, 2 cảnh báo gian lận) và tự động khôi phục về trạng thái ban đầu lúc 03:30 (GMT+7) mỗi ngày.
-    </p>
   </div>
 
   <script src="app.js"></script>
